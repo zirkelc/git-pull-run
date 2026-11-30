@@ -20,5 +20,11 @@
   "lockFileMaintenance": {
     "automerge": true,
     "enabled": true
-  }
+  },
+  "packageRules": [
+    {
+      "groupName": "commander",
+      "matchPackageNames": ["commander", "@commander-js/extra-typings"]
+    }
+  ]
 }
