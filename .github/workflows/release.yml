@@ -53,4 +53,4 @@ jobs:
 
       # Authenticates through npm trusted publishing (OIDC); provenance is attached automatically.
       - name: Publish
-        run: npm publish --access public
+        run: npm publish
