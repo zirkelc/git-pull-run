@@ -51,7 +51,7 @@
     "prestart": "npm run build",
     "start": "tsx ./src/cli",
     "pretest": "npm run build",
-    "test": "jest"
+    "test": "node --test"
   },
   "dependencies": {
     "@commander-js/extra-typings": "15.1.0",
@@ -65,17 +65,13 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
-    "@gmrchk/cli-testing-library": "0.1.2",
-    "@jest/globals": "30.5.2",
     "@swc/cli": "0.8.2",
     "@swc/core": "1.16.22",
-    "@swc/jest": "0.2.39",
     "@types/debug": "4.1.13",
     "@types/node": "26.6.5",
     "@types/picomatch": "4.0.3",
     "git-pull-run": "latest",
     "husky": "9.1.7",
-    "jest": "30.5.2",
     "rimraf": "6.1.4",
     "semver": "7.8.6",
     "tsx": "4.23.15",
