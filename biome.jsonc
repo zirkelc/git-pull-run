@@ -8,7 +8,7 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**"]
+    "includes": ["**", "!CHANGELOG.md"]
   },
   "formatter": {
     "enabled": true,
