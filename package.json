@@ -37,19 +37,18 @@
     "."
   ],
   "scripts": {
-    "prebuild": "tsc && npm run format && npm run clean",
-    "build": "swc src -d dist --strip-leading-paths",
+    "prebuild": "tsc --noEmit && npm run format",
+    "build": "swc src -d dist --strip-leading-paths --delete-dir-on-start",
     "build:watch": "npm run build -- --watch",
-    "clean": "rimraf dist",
     "format": "biome check --write",
     "lint": "biome check",
     "prepare": "husky || true",
     "prepublishOnly": "npm run build",
-    "release:minor": "npm version $(semver $npm_package_version -i minor) && npm publish --tag latest",
-    "release:next": "npm version $(semver $npm_package_version -i prerelease --preid next ) && npm publish --tag next",
-    "release:patch": "npm version $(semver $npm_package_version -i patch) && npm publish --tag latest",
+    "release:minor": "npm version minor && npm publish --tag latest",
+    "release:next": "npm version prerelease --preid next && npm publish --tag next",
+    "release:patch": "npm version patch && npm publish --tag latest",
     "prestart": "npm run build",
-    "start": "tsx ./src/cli",
+    "start": "node dist/cli.js",
     "pretest": "npm run build",
     "test": "node --test"
   },
@@ -72,14 +71,9 @@
     "@types/picomatch": "4.0.3",
     "git-pull-run": "latest",
     "husky": "9.1.7",
-    "rimraf": "6.1.4",
-    "semver": "7.8.6",
-    "tsx": "4.23.15",
     "typescript": "7.0.2"
   },
   "allowScripts": {
-    "@swc/core@1.15.43": true,
-    "esbuild@0.28.1": true,
-    "unrs-resolver@1.12.2": true
+    "@swc/core": true
   }
 }
