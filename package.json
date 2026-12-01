@@ -39,6 +39,7 @@
   "scripts": {
     "prebuild": "tsc --noEmit && npm run format",
     "build": "swc src -d dist --strip-leading-paths --delete-dir-on-start",
+    "postbuild": "node -e \"require('node:fs').chmodSync('dist/cli.js', 0o755)\"",
     "build:watch": "npm run build -- --watch",
     "format": "biome check --write",
     "lint": "biome check",

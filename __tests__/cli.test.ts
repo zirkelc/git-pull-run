@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { accessSync, constants, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import process from 'node:process';
 import { describe, test } from 'node:test';
@@ -73,5 +73,15 @@ describe('Run CLI options', () => {
       '',
     ]);
     assert.equal(stdout, '');
+  });
+
+  // npm only marks bin files executable on install, so a rebuild must keep
+  // the bit or `npx git-pull-run` (used by the husky hooks) fails.
+  test('Built CLI is executable', {
+    skip: process.platform === 'win32' && 'no exec bit on Windows',
+  }, () => {
+    assert.doesNotThrow(() =>
+      accessSync(join(repoRoot, 'dist/cli.js'), constants.X_OK),
+    );
   });
 });
