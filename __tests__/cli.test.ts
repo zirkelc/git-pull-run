@@ -1,85 +1,77 @@
-import { prepareEnvironment } from '@gmrchk/cli-testing-library';
-import { afterEach, beforeEach, describe, expect, test } from '@jest/globals';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import process from 'node:process';
+import { describe, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 
-const clearDebugOutput = (result: string[]) =>
-  result
-    .filter((line) => !line.startsWith('Debugger attached'))
-    .filter(
-      (line) => !line.startsWith('Waiting for the debugger to disconnect'),
-    );
+const repoRoot = fileURLToPath(new URL('..', import.meta.url));
+
+const runCli = (...args: string[]) => {
+  // Drop NODE_OPTIONS so a debugger attached to the test run doesn't
+  // attach to the CLI child process and write to its stderr.
+  const { NODE_OPTIONS: _, ...env } = process.env;
+  const result = spawnSync(process.execPath, ['dist/cli.js', ...args], {
+    cwd: repoRoot,
+    encoding: 'utf8',
+    env,
+    timeout: 10_000,
+  });
+  if (result.error) throw result.error;
+  return {
+    code: result.status,
+    stdout: result.stdout,
+    stderr: result.stderr,
+  };
+};
+
+const splitLines = (output: string) => output.split('\n');
 
 describe('Run CLI options', () => {
-  let testEnv: Awaited<ReturnType<typeof prepareEnvironment>>;
+  test('Print version', () => {
+    const { code, stdout, stderr } = runCli('--version');
 
-  beforeEach(async () => {
-    testEnv = await prepareEnvironment();
-    const { execute } = testEnv;
-
-    testEnv.execute = async (...params: Parameters<typeof execute>) => {
-      const { stdout, stderr, ...result } = await execute(...params);
-      return {
-        ...result,
-        stdout: clearDebugOutput(stdout),
-        stderr: clearDebugOutput(stderr),
-      };
-    };
-  });
-
-  afterEach(async () => {
-    await testEnv.cleanup();
-  });
-
-  test('Print version', async () => {
-    const { code, stdout, stderr } = await testEnv.execute(
-      'node',
-      './dist/cli.js --version',
+    const { version } = JSON.parse(
+      readFileSync(join(repoRoot, 'package.json'), 'utf8'),
     );
 
-    const { version } = (await import('../package.json')).default;
-
-    expect(code).toBe(0);
-    expect(stderr).toHaveLength(0);
-    expect(stdout).toContain(version);
+    assert.equal(code, 0);
+    assert.equal(stderr, '');
+    assert.equal(stdout.trim(), version);
   });
 
-  test('Print help', async () => {
-    const { code, stdout, stderr } = await testEnv.execute(
-      'node',
-      './dist/cli.js --help default',
-    );
+  test('Print help', () => {
+    const { code, stdout, stderr } = runCli('--help', 'default');
 
-    expect(code).toBe(0);
-    expect(stderr).toHaveLength(0);
-    expect(stdout).toMatchInlineSnapshot(`
-[
-  "Usage: git-pull-run [options]",
-  "Options:",
-  "-V, --version            output the version number",
-  "-i, --install            detect package manager and run install",
-  "-p, --pattern <glob>     pattern to match files (required)",
-  "-c, --command <command>  execute shell command for each matched file",
-  "-s, --script <script>    execute script for each matched file",
-  "-m, --message <message>  print message to the console if matches were found",
-  "-d, --debug              print additional debug information (default: false)",
-  "-o, --once               run command only once if any files match the pattern",
-  "(default: false)",
-  "-h, --help               display help for command",
-]
-`);
+    assert.equal(code, 0);
+    assert.equal(stderr, '');
+    assert.deepEqual(splitLines(stdout), [
+      'Usage: git-pull-run [options]',
+      '',
+      'Options:',
+      '  -V, --version            output the version number',
+      '  -i, --install            detect package manager and run install',
+      '  -p, --pattern <glob>     pattern to match files (required)',
+      '  -c, --command <command>  execute shell command for each matched file',
+      '  -s, --script <script>    execute script for each matched file',
+      '  -m, --message <message>  print message to the console if matches were found',
+      '  -d, --debug              print additional debug information (default: false)',
+      '  -o, --once               run command only once if any files match the pattern',
+      '                           (default: false)',
+      '  -h, --help               display help for command',
+      '',
+    ]);
   });
 
-  test('Fail without required options', async () => {
-    const { code, stdout, stderr } = await testEnv.execute(
-      'node',
-      './dist/cli.js',
-    );
+  test('Fail without required options', () => {
+    const { code, stdout, stderr } = runCli();
 
-    expect(code).toBe(1);
-    expect(stderr).toMatchInlineSnapshot(`
-      [
-        "error: required option '-p, --pattern <glob>' not specified",
-      ]
-    `);
-    expect(stdout).toHaveLength(0);
+    assert.equal(code, 1);
+    assert.deepEqual(splitLines(stderr), [
+      "error: required option '-p, --pattern <glob>' not specified",
+      '',
+    ]);
+    assert.equal(stdout, '');
   });
 });

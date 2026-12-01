@@ -2,16 +2,9 @@
   // https://code.visualstudio.com/docs/editor/debugging
   "configurations": [
     {
-      "command": "npm run test -- ${fileBasenameNoExtension}",
-      "cwd": "${fileDirname}",
-      "name": "Debug Test File (npm run test)",
-      "request": "launch",
-      "type": "node-terminal"
-    },
-    {
-      "command": "ts-node -- ${fileBasenameNoExtension}",
-      "cwd": "${fileDirname}",
-      "name": "Debug Current File (ts-node)",
+      "command": "node --test ${file}",
+      "cwd": "${workspaceFolder}",
+      "name": "Debug Test File (node --test)",
       "request": "launch",
       "type": "node-terminal"
     }
