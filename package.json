@@ -64,7 +64,7 @@
     "picomatch": "4.0.7"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
+    "@biomejs/biome": "2.6.10",
     "@swc/cli": "0.8.2",
     "@swc/core": "1.16.22",
     "@types/debug": "4.1.13",
