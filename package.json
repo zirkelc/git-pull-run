@@ -72,7 +72,7 @@
     "@types/picomatch": "4.0.3",
     "git-pull-run": "latest",
     "husky": "9.1.7",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   },
   "allowScripts": {
     "@swc/core": true
