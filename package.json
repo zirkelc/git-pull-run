@@ -59,7 +59,7 @@
     "commander": "15.1.0",
     "debug": "4.4.3",
     "execa": "10.2.1",
-    "listr2": "11.4.1",
+    "listr2": "12.1.0",
     "package-manager-detector": "1.10.0",
     "picomatch": "4.0.7"
   },
